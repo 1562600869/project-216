@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Float Label 浮动标签组件 — 使用文档</title>
+  <link rel="stylesheet" href="float-label.css" />
+  <style>
+    :root { --doc-accent: #1a73e8; }
+    * { box-sizing: border-box; }
+    body {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      color: #202124;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    /* --- Typography --- */
+    h1 {
+      font-size: 28px;
+      border-bottom: 2px solid var(--doc-accent);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: 20px;
+      color: var(--doc-accent);
+      margin-top: 48px;
+      margin-bottom: 12px;
+      padding-left: 12px;
+      border-left: 4px solid var(--doc-accent);
+    }
+    h3 {
+      font-size: 16px;
+      margin-top: 28px;
+      margin-bottom: 8px;
+    }
+    p, li { margin-bottom: 6px; }
+
+    /* --- Code blocks --- */
+    code {
+      background: #f1f3f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13.5px;
+      font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .kw  { color: #569cd6; }
+    .str { color: #ce9178; }
+    .cmt { color: #6a9955; }
+    .sel { color: #d7ba7d; }
+    .prop{ color: #9cdcfe; }
+    .val { color: #b5cea8; }
+    .fn  { color: #dcdcaa; }
+    .tag { color: #569cd6; }
+    .attr{ color: #9cdcfe; }
+
+    /* --- Callout boxes --- */
+    .callout {
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout--tip  { background: #e8f0fe; border-left: 4px solid #1a73e8; }
+    .callout--warn { background: #fef7e0; border-left: 4px solid #f9ab00; }
+    .callout--key  { background: #e6f4ea; border-left: 4px solid #34a853; }
+
+    /* --- Demo area --- */
+    .demo-area {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 32px 24px;
+      margin: 16px 0;
+      background: #fafafa;
+    }
+    .demo-area .float-label { max-width: 300px; }
+    .demo-row { margin-bottom: 20px; }
+    .demo-label {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* --- Table --- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    th { background: #f1f3f4; font-weight: 600; }
+    td code { font-size: 12.5px; }
+
+    /* --- TOC --- */
+    .toc {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 16px 24px;
+      margin: 24px 0;
+    }
+    .toc h3 { margin-top: 0; }
+    .toc ol { padding-left: 20px; margin: 0; }
+    .toc li { margin-bottom: 4px; }
+    .toc a { color: var(--doc-accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    .toggle-btn {
+      margin-top: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { background: #f1f3f4; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<h1>Float Label 浮动标签组件</h1>
+<p style="color:#5f6368; margin-top:0;">
+  纯 CSS 实现 &middot; 零 JavaScript 依赖 &middot; 版本 1.0
+</p>
+
+<p>
+  <code>.float-label</code> 是一个纯 CSS 实现的浮动标签输入框组件。
+  当用户聚焦输入框或输入内容后，标签会以平滑的过渡动画上移至输入框顶部；
+  在错误状态下，边框和标签颜色会变为红色以提示用户。
+  本文档将详细说明组件的 HTML 结构、CSS 动画原理、占位符切换逻辑以及错误状态的处理方式。
+</p>
+
+<!-- ============================================================
+     TABLE OF CONTENTS
+     ============================================================ -->
+<nav class="toc">
+  <h3>目录</h3>
+  <ol>
+    <li><a href="#structure">HTML 结构</a></li>
+    <li><a href="#animation">聚焦时的标签上移动画</a></li>
+    <li><a href="#placeholder">占位符与标签的切换逻辑</a></li>
+    <li><a href="#error">错误状态下的边框颜色变化</a></li>
+    <li><a href="#css-vars">CSS 自定义属性（主题定制）</a></li>
+    <li><a href="#states">完整状态一览表</a></li>
+    <li><a href="#demo">交互式演示</a></li>
+    <li><a href="#accessibility">无障碍访问说明</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================
+     1. HTML STRUCTURE
+     ============================================================ -->
+<h2 id="structure">1. HTML 结构</h2>
+
+<p>组件由三个核心元素组成：一个容器 <code>&lt;div&gt;</code>、一个 <code>&lt;input&gt;</code> 和一个 <code>&lt;label&gt;</code>。
+可选的 <code>&lt;span&gt;</code> 用于显示错误信息。</p>
+
+<pre><code><span class="cmt">&lt;!-- 基本结构 --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"float-label"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;input</span>
+    <span class="attr">class</span>=<span class="str">"float-label__input"</span>
+    <span class="attr">type</span>=<span class="str">"text"</span>
+    <span class="attr">id</span>=<span class="str">"username"</span>
+    <span class="attr">placeholder</span>=<span class="str">" "</span>          <span class="cmt">&lt;!-- 注意：一个空格 --&gt;</span>
+  <span class="tag">/&gt;</span>
+  <span class="tag">&lt;label</span>
+    <span class="attr">class</span>=<span class="str">"float-label__label"</span>
+    <span class="attr">for</span>=<span class="str">"username"</span>
+  <span class="tag">&gt;</span>用户名<span class="tag">&lt;/label&gt;</span>
+
+  <span class="cmt">&lt;!-- 可选：错误提示 --&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="str">"float-label__error"</span><span class="tag">&gt;</span>请输入用户名<span class="tag">&lt;/span&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+
+<div class="callout callout--warn">
+  <strong>关键细节：</strong>
+  <code>placeholder=" "</code> 必须包含至少一个空格字符。
+  这是整个组件的核心技巧——它使得浏览器认为占位符"正在显示"，
+  从而可以通过 <code>:placeholder-shown</code> 伪类来检测输入框是否为空。
+  空格字符本身在视觉上不可见，因此不会影响用户体验。
+</div>
+
+<h3>元素角色说明</h3>
+<table>
+  <thead>
+    <tr><th>元素</th><th>CSS 类名</th><th>角色</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>&lt;div&gt;</code></td>
+      <td><code>.float-label</code></td>
+      <td>外层容器，建立相对定位上下文</td>
+    </tr>
+    <tr>
+      <td><code>&lt;input&gt;</code></td>
+      <td><code>.float-label__input</code></td>
+      <td>输入控件，承载所有交互状态（<code>:focus</code>、<code>:placeholder-shown</code>）</td>
+    </tr>
+    <tr>
+      <td><code>&lt;label&gt;</code></td>
+      <td><code>.float-label__label</code></td>
+      <td>浮动标签，通过绝对定位叠加在输入框上方</td>
+    </tr>
+    <tr>
+      <td><code>&lt;span&gt;</code></td>
+      <td><code>.float-label__error</code></td>
+      <td>可选的错误提示文本，默认隐藏</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================================================
+     2. ANIMATION
+     ============================================================ -->
+<h2 id="animation">2. 聚焦时的标签上移动画</h2>
+
+<h3>2.1 初始位置</h3>
+<p>
+  在默认状态下，标签通过 <code>position: absolute</code> 叠加在输入框内部，
+  使用 <code>top: 50%; transform: translateY(-50%)</code> 垂直居中。
+  此时标签的字号与输入框文字相同（<code>16px</code>），
+  视觉效果类似于传统的占位符文本。
+</p>
+
+<pre><code><span class="sel">.float-label__label</span> {
+  <span class="prop">position</span>: <span class="val">absolute</span>;
+  <span class="prop">left</span>: <span class="val">12px</span>;
+  <span class="prop">top</span>: <span class="val">50%</span>;
+  <span class="prop">transform</span>: <span class="fn">translateY</span>(<span class="val">-50%</span>);
+  <span class="prop">font-size</span>: <span class="val">16px</span>;            <span class="cmt">/* 与输入文字等大 */</span>
+  <span class="prop">pointer-events</span>: <span class="val">none</span>;      <span class="cmt">/* 不拦截鼠标事件 */</span>
+  <span class="prop">transition</span>:
+    <span class="val">transform</span> <span class="val">0.2s</span> <span class="fn">cubic-bezier</span>(<span class="val">0.4, 0, 0.2, 1</span>),
+    <span class="val">font-size</span> <span class="val">0.2s</span> <span class="fn">cubic-bezier</span>(<span class="val">0.4, 0, 0.2, 1</span>),
+    <span class="val">color</span>     <span class="val">0.2s</span> <span class="fn">cubic-bezier</span>(<span class="val">0.4, 0, 0.2, 1</span>);
+}</code></pre>
+
+<h3>2.2 上移触发条件</h3>
+<p>当以下任一条件满足时，标签向上浮动：</p>
+<ol>
+  <li>输入框获得焦点（<code>:focus</code>）</li>
+  <li>输入框包含用户输入的值（<code>:not(:placeholder-shown)</code>）</li>
+  <li>输入框通过浏览器原生校验（<code>:valid</code>）</li>
+</ol>
+
+<pre><code><span class="sel">.float-label__input:focus ~ .float-label__label</span>,
+<span class="sel">.float-label__input:not(:placeholder-shown) ~ .float-label__label</span>,
+<span class="sel">.float-label__input:valid ~ .float-label__label</span> {
+  <span class="prop">transform</span>: <span class="fn">translateY</span>(<span class="val">-140%</span>) <span class="fn">scale</span>(<span class="val">0.75</span>);
+  <span class="prop">color</span>: <span class="val">#1a73e8</span>;
+}</code></pre>
+
+<h3>2.3 动画过程分解</h3>
+<p>标签上移时的过渡动画包含三个同步进行的变化：</p>
+
+<table>
+  <thead>
+    <tr><th>属性</th><th>起始值</th><th>结束值</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>transform</code></td>
+      <td><code>translateY(-50%) scale(1)</code></td>
+      <td><code>translateY(-140%) scale(0.75)</code></td>
+      <td>向上位移并缩小至 75%</td>
+    </tr>
+    <tr>
+      <td><code>color</code></td>
+      <td><code>#5f6368</code>（灰色）</td>
+      <td><code>#1a73e8</code>（蓝色）</td>
+      <td>聚焦时变为品牌色</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  动画时长为 <strong>0.2 秒</strong>，使用 Material Design 标准的
+  <code>cubic-bezier(0.4, 0, 0.2, 1)</code> 缓动函数，
+  产生"快进慢出"的自然运动感。
+</p>
+
+<div class="callout callout--key">
+  <strong>为什么使用 <code>scale()</code> 而不是直接改 <code>font-size</code>？</strong><br/>
+  <code>transform: scale()</code> 由 GPU 加速渲染，不会触发浏览器的 reflow（重排），
+  因此在低端设备上也能保持流畅的动画效果。
+  直接修改 <code>font-size</code> 则会触发布局重算，可能导致动画卡顿。
+</div>
+
+<!-- ============================================================
+     3. PLACEHOLDER LOGIC
+     ============================================================ -->
+<h2 id="placeholder">3. 占位符与标签的切换逻辑</h2>
+
+<h3>3.1 核心机制：<code>:placeholder-shown</code> 伪类</h3>
+<p>
+  CSS 的 <code>:placeholder-shown</code> 伪类在输入框当前显示占位符文本时匹配。
+  当用户在输入框中输入任何内容后，占位符消失，该伪类不再匹配。
+  我们正是利用这一特性来判断输入框是否为空。
+</p>
+
+<h3>3.2 空格占位符技巧</h3>
+<p>
+  关键在于 <code>placeholder=" "</code>（一个空格）。
+  即使我们不希望显示任何占位提示文字，也必须设置一个非空的 <code>placeholder</code> 值。
+  原因如下：
+</p>
+
+<table>
+  <thead>
+    <tr><th>场景</th><th><code>placeholder</code> 值</th><th><code>:placeholder-shown</code></th><th>结果</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>空输入框</td>
+      <td><code>" "</code>（空格）</td>
+      <td>匹配 ✅</td>
+      <td>标签停留在输入框中央</td>
+    </tr>
+    <tr>
+      <td>有内容的输入框</td>
+      <td><code>" "</code>（空格）</td>
+      <td>不匹配 ❌</td>
+      <td>标签浮动到顶部</td>
+    </tr>
+    <tr>
+      <td>无 placeholder 属性</td>
+      <td>未设置</td>
+      <td>不匹配 ❌</td>
+      <td>标签始终浮动 ⚠️</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout callout--tip">
+  <strong>提示：</strong>
+  如果你同时需要显示占位提示文字（如"请输入邮箱地址"），
+  可以将文字直接写入 <code>placeholder</code> 属性中。
+  组件的浮动标签和原生占位符文本会自然共存——标签上浮后，
+  占位文字仍然可见。但请注意，当用户开始输入时占位文字会消失，
+  而浮动标签会保留，这正是期望的行为。
+</div>
+
+<h3>3.3 完整的状态流转图</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│                      用户交互流程                                │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  初始状态                                                       │
+│  ┌──────────────────────────┐                                   │
+│  │ 用户名                    │  ← 标签居中，作为"假占位符"      │
+│  └──────────────────────────┘                                   │
+│           │                                                     │
+│           │ 用户点击/聚焦                                        │
+│           ▼                                                     │
+│  聚焦状态（空）                                                  │
+│  ┌──────────────────────────┐                                   │
+│  │ 用户名 ← 标签上移+缩小+变蓝                                   │
+│  │                          │                                   │
+│  │ 光标在此闪烁             │                                   │
+│  └──────────────────────────┘                                   │
+│           │                                                     │
+│           │ 用户输入文字                                          │
+│           ▼                                                     │
+│  聚焦状态（有值）                                                │
+│  ┌──────────────────────────┐                                   │
+│  │ 用户名 ← 标签保持上方蓝色                                     │
+│  │ john_doe                 │                                   │
+│  └──────────────────────────┘                                   │
+│           │                                                     │
+│           │ 用户离开（失焦）                                      │
+│           ▼                                                     │
+│  失焦状态（有值）                                                │
+│  ┌──────────────────────────┐                                   │
+│  │ 用户名 ← 标签保持上方，颜色恢复灰色                           │
+│  │ john_doe                 │                                   │
+│  └──────────────────────────┘                                   │
+│           │                                                     │
+│           │ 用户清空内容                                          │
+│           ▼                                                     │
+│  失焦状态（空）→ 回到初始状态                                    │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘</code></pre>
+
+<h3>3.4 关键 CSS 选择器解析</h3>
+
+<pre><code><span class="cmt">/* 选择器 1：聚焦时标签上移并变蓝 */</span>
+<span class="sel">.float-label__input:focus ~ .float-label__label</span> { ... }
+
+<span class="cmt">/* 选择器 2：有值时标签上移（利用 placeholder-shown 的反向匹配） */</span>
+<span class="sel">.float-label__input:not(:placeholder-shown) ~ .float-label__label</span> { ... }
+
+<span class="cmt">/* 选择器 3：有值但失焦时，标签保持上方但颜色恢复灰色 */</span>
+<span class="sel">.float-label__input:not(:focus):not(:placeholder-shown) ~ .float-label__label</span> {
+  <span class="prop">color</span>: <span class="val">#5f6368</span>;  <span class="cmt">/* 覆盖蓝色，恢复默认灰色 */</span>
+}</code></pre>
+
+<p>
+  选择器的优先级（特异性）是设计中的关键。选择器 3 使用了两个伪类的组合
+  <code>:not(:focus):not(:placeholder-shown)</code>，其特异性高于选择器 2 的单个 <code>:not()</code>，
+  因此能够可靠地覆盖颜色规则，确保失焦时标签恢复灰色。
+</p>
+
+<!-- ============================================================
+     4. ERROR STATE
+     ============================================================ -->
+<h2 id="error">4. 错误状态下的边框颜色变化</h2>
+
+<h3>4.1 激活方式</h3>
+<p>
+  错误状态通过在容器 <code>&lt;div&gt;</code> 上添加 <code>.float-label--error</code> 修饰类来激活。
+  这遵循 BEM 命名规范中的 modifier 模式。
+</p>
+
+<pre><code><span class="cmt">&lt;!-- 默认状态 --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"float-label"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">&lt;!-- 错误状态 — 添加 --error 修饰类 --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"float-label <span style="color:#d93025;font-weight:bold;">float-label--error</span>"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/div&gt;</span></code></pre>
+
+<h3>4.2 视觉变化</h3>
+<p>激活错误状态后，组件产生以下三处视觉变化：</p>
+
+<table>
+  <thead>
+    <tr><th>元素</th><th>属性</th><th>正常值</th><th>错误值</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>输入框边框</td>
+      <td><code>border-color</code></td>
+      <td><code>#c4c4c4</code></td>
+      <td><code>#d93025</code>（红色）</td>
+    </tr>
+    <tr>
+      <td>标签文字</td>
+      <td><code>color</code></td>
+      <td><code>#5f6368</code></td>
+      <td><code>#d93025</code>（红色）</td>
+    </tr>
+    <tr>
+      <td>错误提示文本</td>
+      <td><code>display</code></td>
+      <td><code>none</code>（隐藏）</td>
+      <td><code>block</code>（显示）</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.3 CSS 实现</h3>
+
+<pre><code><span class="cmt">/* 错误状态 — 边框变红 */</span>
+<span class="sel">.float-label--error .float-label__input</span> {
+  <span class="prop">border-color</span>: <span class="val">#d93025</span>;
+}
+
+<span class="cmt">/* 错误状态 + 聚焦 — 边框和阴影均为红色 */</span>
+<span class="sel">.float-label--error .float-label__input:focus</span> {
+  <span class="prop">border-color</span>: <span class="val">#d93025</span>;
+  <span class="prop">box-shadow</span>: <span class="val">0 0 0 1px #d93025</span>;
+}
+
+<span class="cmt">/* 错误状态 — 标签变红（覆盖所有状态） */</span>
+<span class="sel">.float-label--error .float-label__label</span> {
+  <span class="prop">color</span>: <span class="val">#d93025</span>;
+}
+
+<span class="cmt">/* 错误提示文本 — 从隐藏变为可见 */</span>
+<span class="sel">.float-label--error .float-label__error</span> {
+  <span class="prop">display</span>: <span class="val">block</span>;
+}</code></pre>
+
+<h3>4.4 错误与聚焦的颜色优先级</h3>
+<p>
+  当错误状态和聚焦状态同时存在时，边框和标签都应显示红色而非蓝色。
+  这是因为 <code>.float-label--error</code> 选择器的特异性
+  （两个 class = 0,2,0）高于 <code>:focus</code> 相关选择器（一个 class + 一个伪类 = 0,1,1），
+  因此红色规则自然覆盖蓝色规则，无需使用 <code>!important</code>。
+</p>
+
+<div class="callout callout--tip">
+  <strong>与 JavaScript 配合：</strong>
+  在实际项目中，你只需在表单验证失败时通过 JavaScript 添加或移除
+  <code>float-label--error</code> 类即可。例如：
+  <pre style="margin:8px 0 0;"><code>const wrapper = input.closest('.float-label');
+if (!isValid) {
+  wrapper.classList.add('float-label--error');
+} else {
+  wrapper.classList.remove('float-label--error');
+}</code></pre>
+</div>
+
+<!-- ============================================================
+     5. CSS VARIABLES
+     ============================================================ -->
+<h2 id="css-vars">5. CSS 自定义属性（主题定制）</h2>
+
+<p>
+  组件通过 CSS 自定义属性（Custom Properties）实现主题定制。
+  在 <code>:root</code> 或任何父元素上覆盖以下变量即可自定义外观：
+</p>
+
+<table>
+  <thead>
+    <tr><th>变量名</th><th>默认值</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--fl-border</code></td><td><code>#c4c4c4</code></td><td>默认边框颜色</td></tr>
+    <tr><td><code>--fl-border-focus</code></td><td><code>#1a73e8</code></td><td>聚焦时的边框颜色</td></tr>
+    <tr><td><code>--fl-border-error</code></td><td><code>#d93025</code></td><td>错误状态的边框颜色</td></tr>
+    <tr><td><code>--fl-label-color</code></td><td><code>#5f6368</code></td><td>标签默认文字颜色</td></tr>
+    <tr><td><code>--fl-label-focus</code></td><td><code>#1a73e8</code></td><td>聚焦时的标签颜色</td></tr>
+    <tr><td><code>--fl-label-error</code></td><td><code>#d93025</code></td><td>错误状态的标签颜色</td></tr>
+    <tr><td><code>--fl-text-color</code></td><td><code>#202124</code></td><td>输入文字颜色</td></tr>
+    <tr><td><code>--fl-bg</code></td><td><code>#fff</code></td><td>输入框背景色</td></tr>
+    <tr><td><code>--fl-radius</code></td><td><code>4px</code></td><td>圆角半径</td></tr>
+    <tr><td><code>--fl-transition</code></td><td><code>0.2s cubic-bezier(...)</code></td><td>过渡动画参数</td></tr>
+    <tr><td><code>--fl-font-size</code></td><td><code>16px</code></td><td>输入框字号</td></tr>
+    <tr><td><code>--fl-label-scale</code></td><td><code>0.75</code></td><td>标签上浮后的缩放比例</td></tr>
+  </tbody>
+</table>
+
+<h3>定制示例：暗色主题</h3>
+<pre><code><span class="sel">.dark-theme</span> {
+  <span class="prop">--fl-border</span>:      <span class="val">#555</span>;
+  <span class="prop">--fl-border-focus</span>: <span class="val">#8ab4f8</span>;
+  <span class="prop">--fl-label-color</span>:  <span class="val">#9aa0a6</span>;
+  <span class="prop">--fl-label-focus</span>:  <span class="val">#8ab4f8</span>;
+  <span class="prop">--fl-text-color</span>:   <span class="val">#e8eaed</span>;
+  <span class="prop">--fl-bg</span>:           <span class="val">#303134</span>;
+}</code></pre>
+
+<!-- ============================================================
+     6. STATES TABLE
+     ============================================================ -->
+<h2 id="states">6. 完整状态一览</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>状态</th>
+      <th>标签位置</th>
+      <th>标签颜色</th>
+      <th>边框颜色</th>
+      <th>阴影</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>默认（空、失焦）</td>
+      <td>居中</td>
+      <td><code>#5f6368</code></td>
+      <td><code>#c4c4c4</code></td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>悬停</td>
+      <td>居中</td>
+      <td><code>#5f6368</code></td>
+      <td><code>#888</code></td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>聚焦（空）</td>
+      <td>上方 + 缩小</td>
+      <td><code>#1a73e8</code></td>
+      <td><code>#1a73e8</code></td>
+      <td>蓝色 1px</td>
+    </tr>
+    <tr>
+      <td>聚焦（有值）</td>
+      <td>上方 + 缩小</td>
+      <td><code>#1a73e8</code></td>
+      <td><code>#1a73e8</code></td>
+      <td>蓝色 1px</td>
+    </tr>
+    <tr>
+      <td>失焦（有值）</td>
+      <td>上方 + 缩小</td>
+      <td><code>#5f6368</code></td>
+      <td><code>#c4c4c4</code></td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>错误（失焦）</td>
+      <td>上方 + 缩小</td>
+      <td><code>#d93025</code></td>
+      <td><code>#d93025</code></td>
+      <td>无</td>
+    </tr>
+    <tr>
+      <td>错误 + 聚焦</td>
+      <td>上方 + 缩小</td>
+      <td><code>#d93025</code></td>
+      <td><code>#d93025</code></td>
+      <td>红色 1px</td>
+    </tr>
+    <tr>
+      <td>禁用</td>
+      <td>上方（如有值）</td>
+      <td><code>#bdbdbd</code></td>
+      <td><code>#e0e0e0</code></td>
+      <td>无</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================================================
+     7. DEMO
+     ============================================================ -->
+<h2 id="demo">7. 交互式演示</h2>
+
+<p>以下演示展示了组件在不同状态下的表现。你可以直接在页面上交互体验。</p>
+
+<div class="demo-area">
+  <div class="demo-row">
+    <div class="demo-label">默认状态 — 点击输入框查看标签动画</div>
+    <div class="float-label">
+      <input class="float-label__input" type="text" id="d1" placeholder=" " />
+      <label class="float-label__label" for="d1">请输入用户名</label>
+    </div>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-label">已填写状态 — 标签保持上浮</div>
+    <div class="float-label">
+      <input class="float-label__input" type="email" id="d2" placeholder=" " value="hello@example.com" />
+      <label class="float-label__label" for="d2">电子邮箱</label>
+    </div>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-label">错误状态 — 红色边框 + 红色标签 + 错误提示</div>
+    <div class="float-label float-label--error">
+      <input class="float-label__input" type="text" id="d3" placeholder=" " value="abc" />
+      <label class="float-label__label" for="d3">手机号</label>
+      <span class="float-label__error">请输入有效的 11 位手机号码</span>
+    </div>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-label">动态切换 — 点击下方按钮模拟验证失败/通过</div>
+    <div class="float-label" id="demoToggle">
+      <input class="float-label__input" type="password" id="d4" placeholder=" " />
+      <label class="float-label__label" for="d4">密码（至少 8 位）</label>
+      <span class="float-label__error">密码长度不能少于 8 位</span>
+    </div>
+    <button class="toggle-btn" onclick="document.getElementById('demoToggle').classList.toggle('float-label--error')">
+      切换错误状态
+    </button>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-label">带占位提示文字 — placeholder 和浮动标签共存</div>
+    <div class="float-label">
+      <input class="float-label__input" type="text" id="d5" placeholder="例如：张三" />
+      <label class="float-label__label" for="d5">真实姓名</label>
+    </div>
+  </div>
+
+  <div class="demo-row">
+    <div class="demo-label">禁用状态</div>
+    <div class="float-label">
+      <input class="float-label__input" type="text" id="d6" placeholder=" " value="admin" disabled />
+      <label class="float-label__label" for="d6">管理员账号</label>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     8. ACCESSIBILITY
+     ============================================================ -->
+<h2 id="accessibility">8. 无障碍访问说明</h2>
+
+<p>组件在设计时考虑了以下无障碍（a11y）要点：</p>
+
+<ul>
+  <li>
+    <strong><code>&lt;label&gt;</code> 与 <code>&lt;input&gt;</code> 的关联：</strong>
+    通过 <code>for</code> / <code>id</code> 属性建立语义关联，
+    屏幕阅读器在聚焦输入框时会朗读标签文本。
+  </li>
+  <li>
+    <strong><code>pointer-events: none</code>：</strong>
+    标签不拦截鼠标事件，确保点击标签区域时焦点正确落入输入框。
+  </li>
+  <li>
+    <strong>颜色对比度：</strong>
+    默认灰色 <code>#5f6368</code> 在白色背景上的对比度约为 5.9:1，
+    满足 WCAG AA 标准（≥ 4.5:1）。红色 <code>#d93025</code> 的对比度约为 4.6:1，同样达标。
+  </li>
+  <li>
+    <strong>不仅依赖颜色传达信息：</strong>
+    错误状态除了颜色变化外，还通过显示错误提示文本来传达状态信息，
+    确保色觉障碍用户也能感知到错误。
+  </li>
+</ul>
+
+<div class="callout callout--key">
+  <strong>建议：</strong>
+  在 JavaScript 验证逻辑中，当添加 <code>.float-label--error</code> 类时，
+  同时为输入框设置 <code>aria-invalid="true"</code> 属性，
+  并在错误提示文本上使用 <code>aria-describedby</code> 关联，
+  以获得最佳的屏幕阅读器支持。
+</div>
+
+<hr style="margin-top:48px; border:none; border-top:1px solid #e0e0e0;" />
+<p style="color:#9e9e9e; font-size:13px; margin-top:16px;">
+  Float Label Component Documentation v1.0 &middot; Pure CSS &middot; 2026-06-12
+</p>
+
+</body>
+</html>
