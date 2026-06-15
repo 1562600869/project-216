@@ -1,0 +1,147 @@
+/* ==========================================================================
+   .float-label — pure-CSS floating-label input
+   --------------------------------------------------------------------------
+   No JavaScript. The whole behaviour relies on three native CSS hooks:
+     1. :focus                 -> input is active
+     2. :not(:placeholder-shown) -> input has a value
+     3. the adjacent-sibling combinator (input + label)
+   See index.html for the full usage documentation.
+   ========================================================================== */
+
+/* Theming hooks — override these on .float-label to restyle the component. */
+.float-label {
+  --fl-border:        #c4c9d4;   /* resting border               */
+  --fl-border-focus:  #2b6cb0;   /* border + label while focused */
+  --fl-border-error:  #e53e3e;   /* border + label in error      */
+  --fl-label:         #8a93a6;   /* resting label / placeholder  */
+  --fl-text:          #1a202c;   /* typed text colour            */
+  --fl-bg:            #ffffff;   /* field background             */
+  --fl-radius:        8px;
+  --fl-duration:      180ms;     /* animation speed              */
+
+  position: relative;            /* anchor for the absolute label */
+  display: block;
+  width: 100%;
+}
+
+.float-label *,
+.float-label *::before,
+.float-label *::after {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   The input
+   The top padding is intentionally larger than the bottom: it reserves the
+   space the label drops into once it floats up.
+   -------------------------------------------------------------------------- */
+.float-label__input {
+  width: 100%;
+  margin: 0;
+  padding: 1.25rem 0.875rem 0.5rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fl-text);
+  background: var(--fl-bg);
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-radius);
+  /* Animate the border + ring; the label animates separately (see below). */
+  transition: border-color var(--fl-duration) ease,
+              box-shadow   var(--fl-duration) ease;
+}
+
+.float-label__input:focus {
+  outline: none;
+  border-color: var(--fl-border-focus);
+  box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   The label
+   Sits ON TOP of the input in its resting state, acting as the placeholder.
+   transform-origin is the left edge so it shrinks toward the start, not the
+   centre, when it scales down.
+   -------------------------------------------------------------------------- */
+.float-label__label {
+  position: absolute;
+  left: 0.875rem;            /* lines up with the input's left padding */
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  color: var(--fl-label);
+  pointer-events: none;      /* clicks pass through to the input */
+  transition: transform var(--fl-duration) ease,
+              color     var(--fl-duration) ease;
+}
+
+/* --------------------------------------------------------------------------
+   The float — the core trick
+   The label lifts to the top edge when the field is EITHER focused OR filled.
+
+   `:not(:placeholder-shown)` only works when the input carries a placeholder,
+   so every field must use placeholder=" " (a single space). The space keeps a
+   placeholder technically present (so the selector can detect emptiness) while
+   showing nothing to the user.
+   -------------------------------------------------------------------------- */
+.float-label__input:focus + .float-label__label,
+.float-label__input:not(:placeholder-shown) + .float-label__label {
+  /* keep the -50% baseline, then lift ~0.95rem more and shrink to 80% */
+  transform: translateY(calc(-50% - 0.95rem)) scale(0.8);
+  color: var(--fl-border-focus);
+}
+
+/* When filled but blurred, the floated label returns to the neutral colour. */
+.float-label__input:not(:focus):not(:placeholder-shown) + .float-label__label {
+  color: var(--fl-label);
+}
+
+/* --------------------------------------------------------------------------
+   Optional helper text shown under the field
+   -------------------------------------------------------------------------- */
+.float-label__message {
+  display: block;
+  margin: 0.35rem 0.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--fl-label);
+}
+
+/* ==========================================================================
+   Error state
+   Add the .float-label--error modifier to the wrapper (e.g. toggled by your
+   form code) to turn the border, label and message red.
+   ========================================================================== */
+.float-label--error .float-label__input {
+  border-color: var(--fl-border-error);
+}
+
+.float-label--error .float-label__input:focus {
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
+}
+
+.float-label--error .float-label__label,
+.float-label--error .float-label__input:focus + .float-label__label,
+.float-label--error .float-label__input:not(:placeholder-shown) + .float-label__label {
+  color: var(--fl-border-error);
+}
+
+.float-label--error .float-label__message {
+  color: var(--fl-border-error);
+}
+
+/* --------------------------------------------------------------------------
+   Optional: fully CSS-driven validation
+   Use `required` on the input and the field turns red on its own AFTER the
+   user has interacted with it (that's what :user-invalid guarantees — it does
+   not fire on a pristine, untouched field). No .float-label--error needed.
+   -------------------------------------------------------------------------- */
+.float-label__input:user-invalid {
+  border-color: var(--fl-border-error);
+}
+
+.float-label__input:user-invalid:focus {
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15);
+}
+
+.float-label__input:user-invalid + .float-label__label {
+  color: var(--fl-border-error);
+}

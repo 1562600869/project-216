@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.float-label 浮动标签输入框 · 使用文档</title>
+  <!-- 组件样式（可单独复制使用） -->
+  <link rel="stylesheet" href="float-label.css">
+  <!-- 本文档页面自身的样式 -->
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <div class="doc-container">
+
+    <!-- ===================== 头部 ===================== -->
+    <header class="doc-header">
+      <h1><code>.float-label</code> 浮动标签输入框</h1>
+      <p>
+        一个<strong>纯 CSS、零 JavaScript</strong> 的浮动标签输入框组件。标签在
+        聚焦或填入内容时平滑上移并缩小，同时充当占位符；在错误状态下边框、标签与
+        提示文字会变为红色。下面每个示例都是<strong>实时可交互</strong>的，点击输入框即可体验。
+      </p>
+      <ul class="doc-toc">
+        <li><a href="#quick-start">快速开始</a></li>
+        <li><a href="#focus-animation">① 聚焦上移动画</a></li>
+        <li><a href="#placeholder-logic">② 占位符与标签切换</a></li>
+        <li><a href="#error-state">③ 错误状态边框</a></li>
+        <li><a href="#theming">主题定制</a></li>
+        <li><a href="#reference">类名与结构速查</a></li>
+        <li><a href="#support">浏览器支持</a></li>
+      </ul>
+    </header>
+
+    <!-- ===================== 快速开始 ===================== -->
+    <section class="doc-section" id="quick-start">
+      <h2>快速开始</h2>
+      <p>引入样式表，并按固定结构书写一段标记即可。三个要点：</p>
+      <ul>
+        <li><strong>顺序：</strong><code>input</code> 在前，<code>label</code> 在后（这样才能用相邻兄弟选择器 <code>+</code> 控制标签）。</li>
+        <li><strong>关联：</strong><code>label</code> 的 <code>for</code> 必须等于 <code>input</code> 的 <code>id</code>。</li>
+        <li><strong>占位符：</strong><code>input</code> 必须带 <code>placeholder=" "</code>（一个空格），这是切换逻辑的关键，详见 ②。</li>
+      </ul>
+
+      <pre><code>&lt;!-- 1. 引入样式 --&gt;
+&lt;link rel="stylesheet" href="float-label.css"&gt;
+
+&lt;!-- 2. 书写结构 --&gt;
+&lt;div class="float-label"&gt;
+  &lt;input class="float-label__input" id="email" type="email" placeholder=" "&gt;
+  &lt;label class="float-label__label" for="email"&gt;邮箱地址&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+
+      <div class="demo">
+        <p class="demo__hint">实时示例 — 点击输入框试试</p>
+        <div class="float-label">
+          <input class="float-label__input" id="qs-email" type="email" placeholder=" ">
+          <label class="float-label__label" for="qs-email">邮箱地址</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ① 聚焦上移动画 ===================== -->
+    <section class="doc-section" id="focus-animation">
+      <h2><span class="step">1</span>聚焦时标签上移的过渡动画</h2>
+      <p>
+        标签默认垂直居中、覆盖在输入框上。当输入框获得焦点时，标签会<strong>向上平移并缩小</strong>，
+        移动到输入框顶部边缘，露出下方的输入区域。这一切由 CSS <code>transition</code> + <code>transform</code> 完成。
+      </p>
+
+      <h3>动画是怎么实现的</h3>
+      <p>
+        标签上声明了 <code>transition</code>，因此它的 <code>transform</code> 与 <code>color</code> 在状态变化时会平滑过渡；
+        触发条件是输入框的 <code>:focus</code> 伪类。位移用 <code>translateY(...) scale(0.8)</code> 同时完成「上移 + 缩小」，
+        <code>transform-origin: left center</code> 保证缩小时向左对齐而非向中心收缩。
+      </p>
+
+      <pre><code>.float-label__label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);          /* 静止：垂直居中 */
+  transform-origin: left center;        /* 缩小时锚定左侧 */
+  transition: transform 180ms ease,     /* ← 过渡动画在此声明 */
+              color     180ms ease;
+}
+
+/* 聚焦时：在 -50% 基线上再上移 0.95rem，并缩小到 80% */
+.float-label__input:focus + .float-label__label {
+  transform: translateY(calc(-50% - 0.95rem)) scale(0.8);
+  color: #2b6cb0;
+}</code></pre>
+
+      <div class="callout">
+        <strong>提示：</strong>动画时长由 CSS 变量 <code>--fl-duration</code> 控制（默认 <code>180ms</code>），
+        在 <code>.float-label</code> 上重设即可统一调速，详见<a href="#theming">主题定制</a>。
+      </div>
+
+      <div class="demo">
+        <p class="demo__hint">实时示例 — 聚焦 / 失焦看标签的过渡</p>
+        <div class="float-label">
+          <input class="float-label__input" id="fa-name" type="text" placeholder=" ">
+          <label class="float-label__label" for="fa-name">你的名字</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ② 占位符与标签切换 ===================== -->
+    <section class="doc-section" id="placeholder-logic">
+      <h2><span class="step">2</span>占位符与标签的切换逻辑</h2>
+      <p>
+        这个组件没有用真正的 <code>placeholder</code> 文字，而是让<strong>标签兼任占位符</strong>：
+        输入框为空且未聚焦时，标签停在输入框内部，看起来就像占位符；一旦聚焦或填入内容，标签便上移让位。
+      </p>
+
+      <h3>核心：<code>placeholder=" "</code> 与 <code>:placeholder-shown</code></h3>
+      <p>
+        判断「输入框是否为空」依赖 <code>:placeholder-shown</code> 伪类，而它<strong>只有在元素带 placeholder 时才生效</strong>。
+        因此每个输入框都写 <code>placeholder=" "</code>——用一个空格让占位符「存在但不可见」：
+      </p>
+      <ul>
+        <li>输入框为空 → <code>:placeholder-shown</code> 为真 → 标签停在静止位置（充当占位符）。</li>
+        <li>输入框有内容 → <code>:placeholder-shown</code> 为假 → 标签<strong>保持</strong>在上方，即使失去焦点。</li>
+      </ul>
+
+      <pre><code>&lt;!-- 必须是一个空格，不能省略 --&gt;
+&lt;input class="float-label__input" placeholder=" "&gt;</code></pre>
+
+      <pre><code>/* 聚焦「或」已填写时，标签都浮到上方 */
+.float-label__input:focus            + .float-label__label,
+.float-label__input:not(:placeholder-shown) + .float-label__label {
+  transform: translateY(calc(-50% - 0.95rem)) scale(0.8);
+}</code></pre>
+
+      <div class="demo">
+        <p class="demo__hint">实时示例 — 左侧为空（标签居中）；右侧已预填（标签已上移）</p>
+        <div class="float-label">
+          <input class="float-label__input" id="pl-empty" type="text" placeholder=" ">
+          <label class="float-label__label" for="pl-empty">空字段</label>
+        </div>
+        <div class="float-label">
+          <input class="float-label__input" id="pl-filled" type="text" placeholder=" " value="已经有内容">
+          <label class="float-label__label" for="pl-filled">已填写字段</label>
+        </div>
+      </div>
+
+      <h3>进阶：让真正的占位提示「仅在聚焦时」出现</h3>
+      <p>
+        如果你希望聚焦后在输入框里再显示一行灰色提示（例如示例格式），可以保留真实 placeholder 文本，
+        但默认把它设为透明，聚焦时再显形——这样静止状态只看到标签，聚焦后标签上移、提示同时出现：
+      </p>
+      <pre><code>&lt;input class="float-label__input" placeholder="you@example.com"&gt;</code></pre>
+      <pre><code>.float-label__input::placeholder        { color: transparent; }   /* 平时隐藏 */
+.float-label__input:focus::placeholder  { color: #9aa3b2; }       /* 聚焦时显形 */</code></pre>
+      <div class="callout">
+        <strong>注意：</strong>采用这种写法时占位符不再是空格，但因为它默认透明，
+        <code>:placeholder-shown</code> 的判空逻辑依然成立，两种效果可以共存。
+      </div>
+    </section>
+
+    <!-- ===================== ③ 错误状态边框 ===================== -->
+    <section class="doc-section" id="error-state">
+      <h2><span class="step">3</span>错误状态下的边框颜色变化</h2>
+      <p>
+        进入错误状态后，输入框<strong>边框</strong>、<strong>标签</strong>与<strong>提示文字</strong>都会变红，
+        聚焦时的外发光（focus ring）也会从蓝色切换为红色。有两种触发方式。
+      </p>
+
+      <h3>方式 A：手动添加 <code>.float-label--error</code> 修饰类</h3>
+      <p>由表单逻辑在校验失败时给最外层 <code>.float-label</code> 加上 <code>--error</code> 修饰类。最可控，推荐用于提交校验。</p>
+      <pre><code>&lt;div class="float-label float-label--error"&gt;
+  &lt;input class="float-label__input" id="pw" type="password" placeholder=" "&gt;
+  &lt;label class="float-label__label" for="pw"&gt;密码&lt;/label&gt;
+  &lt;span class="float-label__message"&gt;密码不能为空。&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+      <pre><code>.float-label--error .float-label__input { border-color: #e53e3e; }
+.float-label--error .float-label__label { color:        #e53e3e; }
+.float-label--error .float-label__message { color:      #e53e3e; }</code></pre>
+
+      <div class="demo">
+        <p class="demo__hint">实时示例 — 勾选复选框即可切换错误状态（演示边框/标签变红）</p>
+        <input type="checkbox" id="err-toggle">
+        <label class="err-toggle" for="err-toggle">显示错误状态</label>
+        <div class="demo-error">
+          <div class="float-label">
+            <input class="float-label__input" id="es-pw" type="password" placeholder=" " value="123">
+            <label class="float-label__label" for="es-pw">密码</label>
+            <span class="float-label__message">密码长度不足。</span>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>说明：</strong>上面的复选框只是文档演示用的纯 CSS 开关（CSS 无法真正添加类）。
+        在实际项目里，你应当用脚本切换 <code>.float-label--error</code> 这个类。
+      </div>
+
+      <h3>方式 B：纯 CSS 自动校验 <code>:user-invalid</code></h3>
+      <p>
+        给输入框加上 <code>required</code> 等原生校验属性后，可用 <code>:user-invalid</code> 让字段
+        <strong>在用户交互之后</strong>自动变红——它不会在用户尚未操作的初始状态下误报。完全不需要 JavaScript。
+      </p>
+      <pre><code>&lt;input class="float-label__input" type="email" placeholder=" " required&gt;</code></pre>
+      <pre><code>.float-label__input:user-invalid              { border-color: #e53e3e; }
+.float-label__input:user-invalid + .float-label__label { color: #e53e3e; }</code></pre>
+
+      <div class="demo">
+        <p class="demo__hint">实时示例 — 必填字段：聚焦后留空再点别处，或输入非法邮箱，即自动变红</p>
+        <div class="float-label">
+          <input class="float-label__input" id="es-req" type="email" placeholder=" " required>
+          <label class="float-label__label" for="es-req">邮箱（必填）</label>
+          <span class="float-label__message">请输入有效的邮箱地址。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 主题定制 ===================== -->
+    <section class="doc-section" id="theming">
+      <h2>主题定制</h2>
+      <p>组件通过 CSS 自定义属性暴露可调项。在 <code>.float-label</code>（或全局 <code>:root</code>）上覆盖即可：</p>
+      <pre><code>.float-label {
+  --fl-border:       #c4c9d4;   /* 静止边框      */
+  --fl-border-focus: #2b6cb0;   /* 聚焦边框 / 标签 */
+  --fl-border-error: #e53e3e;   /* 错误边框 / 标签 */
+  --fl-label:        #8a93a6;   /* 标签 / 占位色  */
+  --fl-radius:       8px;        /* 圆角          */
+  --fl-duration:     180ms;      /* 动画时长      */
+}</code></pre>
+      <table class="doc-table">
+        <thead>
+          <tr><th>变量</th><th>默认值</th><th>作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>--fl-border</code></td><td><code>#c4c9d4</code></td><td>静止状态边框颜色</td></tr>
+          <tr><td><code>--fl-border-focus</code></td><td><code>#2b6cb0</code></td><td>聚焦时的边框与浮起标签颜色</td></tr>
+          <tr><td><code>--fl-border-error</code></td><td><code>#e53e3e</code></td><td>错误状态的边框、标签、提示颜色</td></tr>
+          <tr><td><code>--fl-label</code></td><td><code>#8a93a6</code></td><td>静止标签 / 占位文字颜色</td></tr>
+          <tr><td><code>--fl-text</code></td><td><code>#1a202c</code></td><td>输入文字颜色</td></tr>
+          <tr><td><code>--fl-bg</code></td><td><code>#ffffff</code></td><td>输入框背景色</td></tr>
+          <tr><td><code>--fl-radius</code></td><td><code>8px</code></td><td>输入框圆角</td></tr>
+          <tr><td><code>--fl-duration</code></td><td><code>180ms</code></td><td>过渡动画时长</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================== 速查 ===================== -->
+    <section class="doc-section" id="reference">
+      <h2>类名与结构速查</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th>类名 / 属性</th><th>用在哪里</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.float-label</code></td><td>最外层 <code>div</code></td><td>定位容器，承载所有 CSS 变量</td></tr>
+          <tr><td><code>.float-label__input</code></td><td><code>input</code></td><td>输入框；须置于 label 之前</td></tr>
+          <tr><td><code>.float-label__label</code></td><td><code>label</code></td><td>浮动标签；须置于 input 之后</td></tr>
+          <tr><td><code>.float-label__message</code></td><td><code>span</code> 等</td><td>可选的下方提示文字</td></tr>
+          <tr><td><code>.float-label--error</code></td><td>最外层 <code>div</code></td><td>修饰类，开启红色错误样式</td></tr>
+          <tr><td><code>placeholder=" "</code></td><td><code>input</code> 属性</td><td><strong>必填</strong>，切换逻辑的前提（一个空格）</td></tr>
+          <tr><td><code>for</code> / <code>id</code></td><td>label / input</td><td>两者须一致，保证可访问性与点击聚焦</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================== 浏览器支持 ===================== -->
+    <section class="doc-section" id="support">
+      <h2>浏览器支持与注意事项</h2>
+      <ul>
+        <li><strong>核心浮动效果</strong>（<code>:focus</code>、<code>:placeholder-shown</code>、<code>transition</code>）兼容所有现代浏览器。</li>
+        <li><strong><code>:user-invalid</code></strong>（方式 B）需要较新的浏览器（Chrome 119+ / Firefox 88+ / Safari 16.5+）。
+          若需兼容旧环境，请改用方式 A，由脚本切换 <code>.float-label--error</code>。</li>
+        <li><code>placeholder=" "</code> 不可省略；省略后标签将无法在「已填写」状态下保持浮起。</li>
+      </ul>
+      <div class="callout callout--warn">
+        <strong>常见坑：</strong>如果标签没有浮起，请检查 ①input 是否在 label <em>之前</em>，
+        ②是否写了 <code>placeholder=" "</code>，③ <code>for</code> 与 <code>id</code> 是否匹配。
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      纯 CSS 浮动标签输入框组件文档 · 所有示例均为实时渲染，无需 JavaScript。
+    </footer>
+
+  </div>
+</body>
+</html>
